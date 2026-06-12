@@ -18,7 +18,7 @@ const docs = [
 ];
 
 for (const doc of docs) {
-  const liveHtml = await loadSource(doc);
+  const liveHtml = applyCompanyRequisites(await loadSource(doc));
   const title = extract(liveHtml, /<title>([\s\S]*?)<\/title>/i) || 'Postmypost Legal Document';
   const description = extract(liveHtml, /<meta\s+name=["']description["']\s+content=["']([^"']*)["'][^>]*>/i) || '';
   const article = extract(liveHtml, /<article[^>]*class=["'][^"']*article[^"']*["'][^>]*>([\s\S]*?)<\/article>/i);
@@ -145,4 +145,12 @@ function escapeHtml(value) {
     .replaceAll('<', '&lt;')
     .replaceAll('>', '&gt;')
     .replaceAll('"', '&quot;');
+}
+
+function applyCompanyRequisites(value) {
+  return value
+    .replaceAll('Post My Post LTD,', 'LLC “POSTMYPOST”')
+    .replaceAll('Post My Post LTD', 'LLC “POSTMYPOST”')
+    .replaceAll('Registration number: C24206679<br>Director: Ramlugon Khooshund', 'LLC “POSTMYPOST”,<br>BIN 260140021721<br>Director: Nikiforov Aleksandr')
+    .replaceAll('Registration number: C24206679', 'LLC “POSTMYPOST”,<br>BIN 260140021721<br>Director: Nikiforov Aleksandr');
 }
